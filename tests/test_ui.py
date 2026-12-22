@@ -128,6 +128,15 @@ def test_check_duplicate_fact_paths(client):
     assert r.status_code == 400
     assert r.json()["error"] == "invalid facts: fact 'seller.affiliate' is given more than once"
 
+    for payload in (
+        "sale.relies_on_rule_144: true\nsale.relies_on_rule_144: false\n",
+        "seller:\n  affiliate: true\n  affiliate: false\n",
+        '{"sale.relies_on_rule_144": true, "sale.relies_on_rule_144": false}',
+    ):
+        dup = client.post("/api/check", json={"pack": "us-rule-144", "facts_text": payload})
+        assert dup.status_code == 400
+        assert "duplicate key" in dup.json()["error"]
+
 
 def test_check_input_errors(client):
     r = client.post("/api/check", json={"pack": "us-rule-144", "facts": {"no.such.fact": 1}})

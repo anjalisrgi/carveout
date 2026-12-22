@@ -46,6 +46,42 @@ class PackError(ValueError):
         super().__init__(f"{where}: {message}" if where else message)
 
 
+class _NoDuplicateKeyLoader(yaml.SafeLoader):
+    """YAML/JSON SafeLoader that refuses duplicate mapping keys."""
+
+
+def _construct_no_dup_mapping(
+    loader: yaml.SafeLoader, node: yaml.MappingNode, deep: bool = False
+) -> dict[Any, Any]:
+    loader.flatten_mapping(node)
+    mapping: dict[Any, Any] = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        try:
+            duplicate = key in mapping
+        except TypeError:
+            duplicate = False
+        if duplicate:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping",
+                node.start_mark,
+                f"duplicate key {key!r}",
+                key_node.start_mark,
+            )
+        mapping[key] = loader.construct_object(value_node, deep=deep)
+    return mapping
+
+
+_NoDuplicateKeyLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _construct_no_dup_mapping
+)
+
+
+def load_facts_yaml(text: str) -> Any:
+    """Parse a YAML or JSON facts payload, rejecting duplicate mapping keys."""
+    return yaml.load(text, Loader=_NoDuplicateKeyLoader)
+
+
 def _read_yaml(path: Path) -> Any:
     try:
         with path.open(encoding="utf-8") as fh:

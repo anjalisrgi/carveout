@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 
 from .. import __version__
-from ..dsl import load_pack
+from ..dsl import load_facts_yaml, load_pack
 from ..engine import check, effective_status, evaluate_rule, normalise_facts
 from ..lint import explain_rule, lint_pack, pack_report
 from ..model import Pack, Verdict
@@ -235,7 +235,7 @@ def parse_facts(body: dict[str, Any]) -> dict[str, Any]:
         if len(text.encode()) > MAX_FACTS_BYTES:
             raise ApiError("facts are too large", 413)
         try:
-            data = yaml.safe_load(text)
+            data = load_facts_yaml(text)
         except yaml.YAMLError as e:
             raise ApiError(f"facts are not valid YAML or JSON: {e}") from None
     else:

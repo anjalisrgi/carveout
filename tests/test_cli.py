@@ -108,6 +108,21 @@ def test_check_bad_input(tmp_path):
     empty.write_text("")
     assert runner.invoke(app, ["check", UK, "-f", str(empty)]).exit_code == 4
 
+    dup_yaml = tmp_path / "dup.yaml"
+    dup_yaml.write_text("promo.targets_gb: true\npromo.targets_gb: false\n")
+    r_dup_yaml = runner.invoke(app, ["check", UK, "-f", str(dup_yaml)])
+    assert r_dup_yaml.exit_code == 1 and "duplicate key" in r_dup_yaml.output
+
+    dup_nested = tmp_path / "dup_nested.yaml"
+    dup_nested.write_text("promo:\n  targets_gb: true\n  targets_gb: false\n")
+    assert runner.invoke(app, ["check", UK, "-f", str(dup_nested)]).exit_code == 1
+
+    dup_json = tmp_path / "dup.json"
+    dup_json.write_text('{"promo.targets_gb": true, "promo.targets_gb": false}')
+    r_dup_json = runner.invoke(app, ["check", UK, "-f", str(dup_json), "--json"])
+    assert r_dup_json.exit_code == 1
+    assert json.loads(r_dup_json.stdout)["error"]["type"] == "invalid_facts"
+
 
 def test_explain():
     r = runner.invoke(app, ["explain", UK, "uk.perg.8.37.unauthorised_communicator"])
