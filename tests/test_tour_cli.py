@@ -10,7 +10,7 @@ from typer.testing import CliRunner
 from carveout.cli import app
 from carveout.dsl import load_pack, resolve_pack
 from carveout.engine import check
-from carveout.tour import STEPS, data_text
+from carveout.tour import STEPS, data_text, step
 
 runner = CliRunner()
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +81,22 @@ def test_demo_show_facts_round_trips_through_check(tmp_path):
     r = runner.invoke(app, ["demo", "--show-facts", "--step", "escalate-unknown"])
     assert "fpo.a73za.by_registered_person" not in yaml.safe_load(r.stdout)
     assert runner.invoke(app, ["demo", "--show-facts", "--step", "nope"]).exit_code == 2
+
+
+def test_demo_show_facts_json():
+    r = runner.invoke(app, ["demo", "--show-facts", "--json"])
+    assert r.exit_code == 0, r.output
+    out = json.loads(r.stdout)
+    assert out["step"] == "violation"
+    assert out["pack"] == step("violation").pack
+    assert out["facts"] == step("violation").facts()
+
+    r2 = runner.invoke(app, ["demo", "--show-facts", "--step", "escalate-unknown", "--json"])
+    assert r2.exit_code == 0, r2.output
+    out2 = json.loads(r2.stdout)
+    assert out2["step"] == "escalate-unknown"
+    assert out2["pack"] == step("escalate-unknown").pack
+    assert out2["facts"] == step("escalate-unknown").facts()
 
 
 def test_guide_text_and_json_cover_every_command():

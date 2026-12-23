@@ -140,6 +140,9 @@ def demo(
         except KeyError as e:
             ids = ", ".join(x.id for x in STEPS)
             raise _fail(f"error: {e.args[0]} (steps: {ids})", 2, as_json, "usage") from e
+        if as_json:
+            _dump({"step": s.id, "pack": s.pack, "facts": s.facts()})
+            return
         if s.set or s.drop:
             typer.echo(f"# tour step {s.id!r}: {s.title}")
             typer.echo(yaml.safe_dump(s.facts(), sort_keys=False).rstrip())

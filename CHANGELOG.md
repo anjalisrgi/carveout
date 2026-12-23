@@ -105,6 +105,7 @@ First public version.
 
 ### Fixed
 
+- `carveout demo --show-facts --json` prints the step's facts as JSON instead of YAML (#105).
 - Facts that give the same name twice, once nested and once dotted (`seller: {affiliate: ...}` and
   `seller.affiliate`), are rejected with `InputError` instead of the last one silently winning (#95).
 - The MCP tools accept only bare pack ids and keep server paths out of results and errors
