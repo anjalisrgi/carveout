@@ -171,7 +171,7 @@ def test_redact_normalizes_windows_relative_paths(monkeypatch):
         safety.redact(r"cannot read 'C:\work\carveout\corpus\en\doc.txt': invalid")
         == "cannot read 'corpus/en/doc.txt': invalid"
     )
-    assert safety.redact(r"C:\Users\dev\scratch\pack.yaml") == "<path>/scratch/pack.yaml"
+    assert safety.redact(r"C:\Users\dev\work\pack.yaml") == "<path>/work/pack.yaml"
     assert safety.redact(r"D:\secret\packs\x\pack.yaml") == "<path>"
 
 
